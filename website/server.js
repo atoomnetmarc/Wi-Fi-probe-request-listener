@@ -3,14 +3,41 @@
  * Opens serial port, serves static files, and broadcasts data via SSE
  */
 
-import express from "express";
-import { SerialPort } from "serialport";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import os from "os";
 
+// --- Path Setup ---
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// --- Dependencies (dynamic import for preflight check) ---
+let express, SerialPort, os;
+
+try {
+  [express, SerialPort, os] = await Promise.all([
+    import("express"),
+    import("serialport"),
+    import("os"),
+  ]);
+  express = express.default;
+  SerialPort = SerialPort.SerialPort;
+} catch (err) {
+  console.error(`
+╔════════════════════════════════════════════════════════════════════╗
+║                        MISSING DEPENDENCIES                        ║
+╠════════════════════════════════════════════════════════════════════╣
+║                                                                    ║
+║   Required npm packages are not installed.                         ║
+║                                                                    ║
+║   Please run:                                                      ║
+║                                                                    ║
+║       npm install                                                  ║
+║                                                                    ║
+╚════════════════════════════════════════════════════════════════════╝
+`);
+  process.exit(1);
+}
 
 // --- Config ---
 const PORT = process.env.PORT || 3000;
