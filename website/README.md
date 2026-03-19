@@ -11,7 +11,7 @@ npm install
 ## Running
 
 ```bash
-# Default: /dev/ttyUSB0 @ 115200 baud, port 3000
+# Auto-detect serial port (VID:PID based), port 3000
 npm start
 
 # Custom serial port
@@ -25,6 +25,21 @@ PORT=8080 npm start
 
 # Combined
 SERIAL_PORT=/dev/ttyACM0 BAUD_RATE=921600 PORT=8080 npm start
+```
+
+### Auto-Detect
+
+By default, the server auto-detects ESP32 devices via USB VID:PID (`303a:1001`). If no device is found, it retries every 5 seconds. After a USB disconnect, the server will automatically reconnect when the device becomes available again.
+
+### Supported USB Devices
+
+Add devices to the `USB_DEVICES` array in [`server.js`](server.js) to support additional VID:PID combinations:
+
+```javascript
+const USB_DEVICES = [
+  { vendorId: "303a", productId: "1001", name: "Espressif ESP32" },
+  // { vendorId: "0403", productId: "6001", name: "FTDI Serial" },
+];
 ```
 
 ## Demo Mode

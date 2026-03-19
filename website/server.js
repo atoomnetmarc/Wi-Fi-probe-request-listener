@@ -14,10 +14,39 @@ const __dirname = path.dirname(__filename);
 
 // --- Config ---
 const PORT = process.env.PORT || 3000;
-const SERIAL_PORT = process.env.SERIAL_PORT || "/dev/ttyUSB0";
+const SERIAL_PORT = process.env.SERIAL_PORT || null; // null = auto-detect
 const BAUD_RATE = parseInt(process.env.BAUD_RATE || "115200", 10);
 const DEBUG = process.argv.includes("--debug");
 const DEMO = process.argv.includes("--demo");
+
+// --- USB Auto-Detect ---
+const USB_DEVICES = [
+  { vendorId: "303a", productId: "1001", name: "Espressif ESP32" },
+  // Add more devices here, e.g.:
+  // { vendorId: "0403", productId: "6001", name: "FTDI Serial" },
+];
+
+/**
+ * Auto-detect serial port by USB VID:PID
+ * @returns {Promise<string|null>} Path to first matching port, or null
+ */
+async function autoDetectSerialPort() {
+  const ports = await SerialPort.list();
+  for (const port of ports) {
+    for (const device of USB_DEVICES) {
+      if (
+        port.vendorId === device.vendorId &&
+        port.productId === device.productId
+      ) {
+        console.log(
+          `[AutoDetect] Found ${port.path} (${device.name} VID:${port.vendorId} PID:${port.productId})`,
+        );
+        return port.path;
+      }
+    }
+  }
+  return null;
+}
 
 // --- Demo Mode: Fake SSIDs ---
 const DEMO_SSIDS = [
@@ -218,6 +247,8 @@ function debugSSID(line) {
   console.log(`[DEBUG] Raw: ${line}`);
 }
 
+let isReconnecting = false;
+
 function openSerial(portPath, baudRate) {
   console.log(`[Serial] Opening ${portPath} @ ${baudRate} baud...`);
 
@@ -233,6 +264,7 @@ function openSerial(portPath, baudRate) {
   serialPort.on("open", () => {
     console.log("[Serial] Port opened");
     lineBuffer = "";
+    isReconnecting = false;
     broadcast("status", { connected: true, port: portPath });
   });
 
@@ -245,6 +277,27 @@ function openSerial(portPath, baudRate) {
     console.log("[Serial] Port closed");
     lineBuffer = "";
     broadcast("status", { connected: false });
+
+    // Auto-reconnect every 5 seconds for transient USB disconnects
+    if (!isReconnecting) {
+      isReconnecting = true;
+      console.log("[Serial] Reconnecting in 5 seconds...");
+      setTimeout(async () => {
+        if (isReconnecting) {
+          // Re-detect port if no specific port was configured
+          const resolvedPath = portPath || (await autoDetectSerialPort());
+          if (resolvedPath) {
+            openSerial(resolvedPath, baudRate);
+          } else {
+            console.log("[Serial] No device found, retrying in 5 seconds...");
+            isReconnecting = false; // Reset so we can try auto-detect again
+            setTimeout(() => {
+              if (isReconnecting === false) isReconnecting = true;
+            }, 5000);
+          }
+        }
+      }, 5000);
+    }
   });
 
   serialPort.on("data", (chunk) => {
@@ -288,7 +341,24 @@ app.listen(PORT, "::", () => {
     console.log(`   [Demo] Generating ~4 probes/sec hidden (no SSID)\n`);
     startDemoMode();
   } else {
-    console.log(`   Serial: ${SERIAL_PORT} @ ${BAUD_RATE} baud\n`);
-    openSerial(SERIAL_PORT, BAUD_RATE);
+    console.log(`   Serial: auto-detect @ ${BAUD_RATE} baud\n`);
+    (async () => {
+      const portPath = SERIAL_PORT || (await autoDetectSerialPort());
+      if (portPath) {
+        openSerial(portPath, BAUD_RATE);
+      } else {
+        console.log("[Serial] No device found, will retry in 5 seconds...");
+        setTimeout(() => {
+          (async () => {
+            const retryPath = await autoDetectSerialPort();
+            if (retryPath) {
+              openSerial(retryPath, BAUD_RATE);
+            } else {
+              console.log("[Serial] Still no device found, retrying...");
+            }
+          })();
+        }, 5000);
+      }
+    })();
   }
 });
