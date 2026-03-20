@@ -6,6 +6,8 @@
 
 import { ONE_SECOND, ONE_MINUTE, FIVE_MINUTES, TEN_SECONDS } from "./utils.js";
 
+const MAX_SSID_COUNT = 100;
+
 export class SSIDManager {
   /**
    * @param {Object} options
@@ -19,6 +21,27 @@ export class SSIDManager {
     this.rssiHistoryDuration = ONE_MINUTE; // 60 seconds history
     this.rssiHistoryInterval = ONE_SECOND; // Store RSSI every 1 second
     this.ssids = new Map(); // ssid -> SSIDData
+  }
+
+  /**
+   * Remove oldest SSIDs if we exceed the maximum count
+   * Keeps the most recently seen SSIDs
+   */
+  enforceMaxSSIDCount() {
+    if (this.ssids.size <= MAX_SSID_COUNT) {
+      return;
+    }
+
+    // Sort by firstSeen (oldest first)
+    const sorted = Array.from(this.ssids.entries()).sort(
+      (a, b) => a[1].firstSeen - b[1].firstSeen,
+    );
+
+    // Remove oldest SSIDs until we're at the limit
+    const toRemove = sorted.slice(0, this.ssids.size - MAX_SSID_COUNT);
+    for (const [ssid] of toRemove) {
+      this.ssids.delete(ssid);
+    }
   }
 
   /**
@@ -53,6 +76,9 @@ export class SSIDManager {
         recentProbes: [], // For calculating probe rate
       };
       this.ssids.set(ssid, ssidData);
+
+      // Enforce max SSID count after adding new SSID
+      this.enforceMaxSSIDCount();
     }
 
     // Update detection count
@@ -271,5 +297,8 @@ export class SSIDManager {
         recentProbes: [],
       });
     }
+
+    // Enforce max SSID count after importing (in case saved data had more)
+    this.enforceMaxSSIDCount();
   }
 }
