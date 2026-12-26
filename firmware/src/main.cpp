@@ -68,6 +68,10 @@ void packetHandler(void *buf, wifi_promiscuous_pkt_type_t type) {
                 if (id == 0 && sz > 0 && sz < 33) { // SSID element
                     memcpy(ssid, elemPtr + 2, sz);
                     ssid[sz] = '\0';
+                    // A line break would split the frame
+                    for (char *c = ssid; (c = strpbrk(c, "\r\n")) != nullptr;) {
+                        *c = '?';
+                    }
                     ssidFound = true;
                     break;
                 }

@@ -32,7 +32,7 @@ $PR,<timestamp_ms>,<channel>,<rssi>,<mac>,<ssid>*<checksum>\n
 | 5     | SSID      | String | Requested SSID (empty for hidden networks) | `MyNetwork`         |
 | 6     | Checksum  | Hex    | XOR checksum (2 hex digits)                | `7A`                |
 
-The SSID is the last field. The firmware does not escape it, so it can contain `,` and `*`. Everything between the fourth comma after `$PR,` and the last `*` in the line is the SSID.
+The SSID is the last field. The firmware does not escape it, so it can contain `,` and `*`. Everything between the fourth comma after `$PR,` and the last `*` in the line is the SSID. The firmware replaces a carriage return or a newline in the SSID with `?`, because a line break ends the frame.
 
 ### Checksum Calculation
 

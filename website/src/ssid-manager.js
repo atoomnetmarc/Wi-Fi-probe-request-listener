@@ -290,7 +290,9 @@ export class SSIDManager {
         rssiHistory: item.rssiHistory || [],
         lastHistoryUpdate: 0,
         channelDistribution: new Map(
-          Object.entries(item.channelDistribution || {}),
+          Object.entries(item.channelDistribution || {}).map(
+            ([channel, count]) => [Number(channel), count],
+          ),
         ),
         probeRate: item.probeRate || 0,
         isActive: true,
