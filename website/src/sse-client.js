@@ -1,6 +1,6 @@
 /**
  * SSE Client for receiving probe data from server
- * Replaces WebSerial for multi-client support
+ * Lets several browsers receive the data at the same time
  */
 
 export class SSEClient {

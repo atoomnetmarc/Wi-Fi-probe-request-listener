@@ -1,17 +1,17 @@
 # Wi-Fi Probe Request Listener
 
-A combination of firmware for an ESP32-C3 that captures Wi-Fi probe requests and a web application for real-time visualization.
+See the Wi-Fi probe requests around you in real time. ESP32-C3 firmware captures the requests and a web application visualizes them.
 
 ![](screenshot-tag-cloud.png)
 
 ## Features
 
-- **ESP32-C3 firmware** — Captures Wi-Fi probe requests in promiscuous mode and streams them over USB serial
-- **Real-time visualization** — Web interface with Server-Sent Events (SSE) for live updates
-- **Multiple views** — Tag cloud, mood cloud, raw data, and SSID-based visualizations
-- **Privacy & network analyzers** — Insights into devices, networks, and patterns
-- **History tracking** — View probe request history over time
-- **Multi-client support** — Multiple browsers can connect simultaneously
+- **ESP32-C3 firmware** - Captures Wi-Fi probe requests in promiscuous mode and streams them over USB serial
+- **Real-time visualization** - Web interface with Server-Sent Events (SSE) for live updates
+- **Multiple views** - Tag cloud, mood cloud, raw data, and SSID-based visualizations
+- **Privacy & network analyzers** - Insights into devices, networks, and patterns
+- **History tracking** - View probe request history over time
+- **Multi-client support** - Several browsers can connect at the same time
 
 ## Architecture
 
@@ -19,7 +19,7 @@ A combination of firmware for an ESP32-C3 that captures Wi-Fi probe requests and
 ESP32-C3 ──serial──▶ Node.js server ──SSE──▶ Browser clients
 ```
 
-The ESP32-C3 captures Wi-Fi management frames, filters for probe requests, and outputs them via serial protocol (see [`serial_protocol.md`](serial_protocol.md)). The Node.js server reads the serial data and broadcasts it to connected browsers via SSE.
+The ESP32-C3 captures Wi-Fi management frames, keeps only the probe requests, and sends them over serial (see [`serial_protocol.md`](serial_protocol.md) for the format). The Node.js server reads the serial data and broadcasts it to connected browsers via SSE.
 
 ## Quick Start
 
@@ -46,7 +46,7 @@ See [`website/README.md`](website/README.md) for configuration options (custom s
 
 ### 3. Open the visualization
 
-Navigate to `http://localhost:3000` in your browser.
+Open `http://localhost:3000` in your browser.
 
 ## Project Structure
 
@@ -62,7 +62,7 @@ Navigate to `http://localhost:3000` in your browser.
 
 ## Serial Protocol
 
-Probe requests are transmitted as single-line frames:
+The firmware sends each probe request as a single line:
 
 ```
 $PR,<timestamp_ms>,<channel>,<rssi>,<mac>,<ssid>*<checksum>

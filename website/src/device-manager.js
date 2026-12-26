@@ -9,10 +9,10 @@ import { ONE_SECOND, ONE_MINUTE } from "./utils.js";
 export class DeviceManager {
   /**
    * @param {Object} options
-   * @param {number} options.expireTime - Time in ms before a device is considered expired (default: 1 min)
-   * Note: DeviceManager uses 1 minute expiry (shorter than SSIDManager's 5 minutes)
-   * because devices are transient - a phone may probe briefly then stop.
-   * SSIDs persist longer to track network presence over time.
+   * @param {number} options.expireTime - Time in ms before a device expires (default: 1 min)
+   * Note: Devices expire after 1 minute, sooner than SSIDs (5 minutes in SSIDManager).
+   * A device can come and go: a phone may probe briefly and then stop.
+   * SSIDs stay longer to track network presence over time.
    */
   constructor(options = {}) {
     this.expireTime = options.expireTime || ONE_MINUTE;

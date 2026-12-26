@@ -1,6 +1,6 @@
 /**
  * Mood Cloud View
- * Wraps the existing MoodCloudRenderer in a BaseView class
+ * Wraps MoodCloudRenderer in a BaseView class
  */
 
 import { BaseView } from "./base-view.js";
@@ -37,7 +37,7 @@ export class MoodCloudView extends BaseView {
     this.canvasContainer.id = "moodCloudCanvas";
     this.container.appendChild(this.canvasContainer);
 
-    // Initialize the existing MoodCloudRenderer
+    // Initialize the MoodCloudRenderer
     this.renderer = new MoodCloudRenderer("moodCloudCanvas");
     this.renderer.init();
 

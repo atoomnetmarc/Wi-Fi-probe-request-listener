@@ -1,7 +1,7 @@
 /**
  * View Manager
  * Manages all registered views and handles view switching
- * Implements smooth transitions, performance optimization, error handling, and keyboard navigation
+ * Handles smooth transitions, update throttling, errors, and keyboard navigation
  */
 
 const VIEW_STORAGE_KEY = "wifi-probe-visualizer-current-view";

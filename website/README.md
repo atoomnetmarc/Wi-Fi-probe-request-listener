@@ -1,6 +1,6 @@
 # Wi-Fi Probe Request Visualizer website
 
-Multi-client visualizer with SSE (Server-Sent Events).
+This website visualizes Wi-Fi probe requests live. The server sends the data to several browsers at the same time with SSE (Server-Sent Events).
 
 ## Setup
 
@@ -29,11 +29,11 @@ SERIAL_PORT=/dev/ttyACM0 BAUD_RATE=921600 PORT=8080 npm start
 
 ### Auto-Detect
 
-By default, the server auto-detects ESP32 devices via USB VID:PID (`303a:1001`). If no device is found, it retries every 5 seconds. After a USB disconnect, the server will automatically reconnect when the device becomes available again.
+By default, the server finds ESP32 devices by their USB vendor and product ID (VID:PID `303a:1001`). If it finds no device, it retries every 5 seconds. After a USB disconnect, the server reconnects automatically when the device is available again.
 
 ### Supported USB Devices
 
-Add devices to the `USB_DEVICES` array in [`server.js`](server.js) to support additional VID:PID combinations:
+To support other devices, add their VID:PID to the `USB_DEVICES` array in [`server.js`](server.js):
 
 ```javascript
 const USB_DEVICES = [
@@ -44,7 +44,7 @@ const USB_DEVICES = [
 
 ## Demo Mode
 
-Use `--demo` to run the visualizer with fake data. This is useful for screenshots or demonstrations without leaking real SSIDs.
+Use `--demo` to run the visualizer with fake data. This is useful for screenshots or demonstrations, because it does not leak real SSIDs.
 
 ```bash
 # Run with demo data
@@ -59,14 +59,15 @@ PORT=8080 node server.js --demo
 - 20 creative fake SSIDs (e.g., "Pretty Fly for a WiFi", "404 Network Not Found")
 - ~1 probe per second with a random SSID
 - ~4 probes per second without SSID (hidden networks)
-- Serial port is disabled when demo mode is active
-- All probe data is randomly generated with valid checksums
+- The serial port is disabled
+- All probe data is random and has valid checksums
 
 ## Usage
 
-1. Start server: `npm start`
-2. Open browser: `http://localhost:3000` or `http://<your-ip>:3000`
-3. Multiple clients can connect simultaneously
+1. Start the server: `npm start`
+2. Open `http://localhost:3000` or `http://<your-ip>:3000` in your browser
+
+Several clients can connect at the same time.
 
 ## Dev mode (auto-restart on changes)
 
@@ -86,11 +87,11 @@ ls /dev/cu.usbserial* /dev/cu.usbmodem*
 
 ## Network access
 
-The server listens on all network interfaces (`0.0.0.0`). Other devices on your network can connect using your computer's IP address.
+The server listens on all network interfaces (`0.0.0.0`). Other devices on your network can connect to your computer's IP address.
 
 ## Visualizations
 
-The application supports multiple visualization views:
+The application has these views:
 
 1. **Mood Cloud** - 3D word cloud of SSIDs
 2. **Invisible Signals** - Real-time counters
@@ -104,12 +105,11 @@ The application supports multiple visualization views:
 
 ### View Selection
 
-Click on the view selector in the header to switch between visualizations.
-The selected view is saved in localStorage.
+Click the view selector in the header to switch between views. The browser remembers your choice in localStorage.
 
 ### Keyboard Shortcuts
 
-- **Ctrl/Cmd + 1-9**: Direct view selection (1 = Mood Cloud, 2 = Invisible Signals, etc.)
+- **Ctrl/Cmd + 1-9**: Select a view directly (1 = Mood Cloud, 2 = Invisible Signals, etc.)
 - **Escape**: Close the view selector dropdown
 
 ## Features
@@ -121,9 +121,9 @@ The selected view is saved in localStorage.
 
 ### Performance
 
-- Updates throttled to max 30fps
-- Only update when view is visible
-- Memory management in destroy()
+- Views update at most 30 times per second (30fps)
+- A view updates only when it is visible
+- `destroy()` frees the memory of a view
 
 ### Mobile Responsive
 
@@ -142,7 +142,7 @@ The selected view is saved in localStorage.
 ### Error Handling
 
 - User-friendly error messages
-- Fallback to Mood Cloud view on errors
+- Falls back to the Mood Cloud view on errors
 - Graceful degradation
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)

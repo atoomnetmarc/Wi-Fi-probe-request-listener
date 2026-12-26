@@ -11,10 +11,10 @@ const MAX_SSID_COUNT = 100;
 export class SSIDManager {
   /**
    * @param {Object} options
-   * @param {number} options.expireTime - Time in ms before an SSID is considered expired (default: 5 min)
-   * Note: SSIDManager uses 5 minutes expiry (longer than DeviceManager's 1 minute)
-   * because SSIDs represent networks that persist over time, while individual
-   * device MAC addresses are more transient (phones randomize MACs frequently).
+   * @param {number} options.expireTime - Time in ms before an SSID expires (default: 5 min)
+   * Note: SSIDs expire after 5 minutes, later than devices (1 minute in DeviceManager).
+   * An SSID represents a network that stays. A device MAC address
+   * changes more often, because phones randomize their MAC frequently.
    */
   constructor(options = {}) {
     this.expireTime = options.expireTime || FIVE_MINUTES;

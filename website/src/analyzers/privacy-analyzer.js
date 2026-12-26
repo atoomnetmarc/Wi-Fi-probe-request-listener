@@ -262,8 +262,7 @@ export class PrivacyAnalyzer {
    * @returns {Array} Activity per hour (0-23)
    */
   getHourlyActivity() {
-    // This is a placeholder - actual implementation would need historical data
-    // For now, return empty array
+    // Placeholder: returns zero for every hour, because real values need historical data
     return Array(24).fill(0);
   }
 
@@ -287,7 +286,7 @@ export class PrivacyAnalyzer {
     }
 
     return {
-      // MAC randomization (modern devices can randomize, but we can't determine the actual percentage)
+      // MAC randomization (modern devices can randomize, but the actual percentage is unknown)
       macRandomization: {
         percentage: null,
         message: "Modern devices can randomize their MAC address",

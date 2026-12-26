@@ -253,7 +253,7 @@ export class MoodCloudRenderer {
 
       this.twinklingParticles.set(particleIndex, {
         startTime: Date.now(),
-        duration: 250, // 250ms - shorter
+        duration: 250, // 250ms
         sprite: flash,
       });
     }
@@ -283,7 +283,7 @@ export class MoodCloudRenderer {
         // Animate flash: subtle expand and fade
         if (twinkle.sprite) {
           const pulse = Math.sin(progress * Math.PI);
-          const scale = 0.5 + pulse * 1.5; // Subtler: 0.5 to 2
+          const scale = 0.5 + pulse * 1.5; // 0.5 to 2
           twinkle.sprite.scale.set(scale, scale, 1);
           twinkle.sprite.material.opacity = pulse * 0.4; // Max 40% opacity
         }
@@ -312,8 +312,8 @@ export class MoodCloudRenderer {
    */
   calculateFontSize(count, maxCount) {
     if (count === 0) return this.minFontSize;
-    // Use a fixed reference scale based on logarithmic growth
-    // This ensures sizes stay stable even when new high-count SSIDs appear
+    // Use a fixed logarithmic scale, so sizes stay stable
+    // when new SSIDs with a high count appear
     const logScale = Math.log(count + 1) / Math.log(1000); // Reference at 1000 detections
     const normalized = Math.min(1, logScale);
     return (

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes the serial output format used by the ESP32 Wi-Fi sniffer for live probe request streaming over USB Serial / WebUSB.
+This document describes the format in which the ESP32 Wi-Fi sniffer streams live probe requests over USB Serial / WebUSB.
 
 ## Connection Details
 
@@ -14,7 +14,7 @@ This document describes the serial output format used by the ESP32 Wi-Fi sniffer
 
 ## Frame Format
 
-Each probe request is sent as a single line with the following format:
+The sniffer sends each probe request as a single line:
 
 ```
 $PR,<timestamp_ms>,<channel>,<rssi>,<mac>,<ssid>*<checksum>\n
@@ -34,7 +34,7 @@ $PR,<timestamp_ms>,<channel>,<rssi>,<mac>,<ssid>*<checksum>\n
 
 ### Checksum Calculation
 
-The checksum is calculated as the XOR of all bytes from the first `,` after `$PR` up to and including the last character of the SSID (before the `*`).
+The checksum is the XOR of all bytes from the first `,` after `$PR` up to and including the last character of the SSID (before the `*`).
 
 **JavaScript parsing example:**
 
@@ -119,13 +119,15 @@ When the device starts, it sends:
 $PR,0,0,-127,00:00:00:00:00:00,SnifferStarted*00
 ```
 
-This indicates the sniffer is ready and listening.
+This means that the sniffer is ready and listening.
 
 ### Error Handling
 
-- **Invalid magic bytes:** Line is ignored
-- **Checksum mismatch:** Line is ignored (possible serial noise)
-- **Malformed line:** Line is ignored
+The receiver ignores a line in these cases:
+
+- **Invalid magic bytes**
+- **Checksum mismatch** (possible serial noise)
+- **Malformed line**
 
 ## Channel Information
 
@@ -139,6 +141,6 @@ The sniffer scans on 2.4GHz channel 6:
 
 - Each probe request triggers an immediate serial write (no buffering)
 - The ESP32 UART FIFO is 128 bytes, so small frames like these won't block
-- For high-traffic environments, consider filtering by MAC or SSID in the browser
+- If there is a lot of traffic, consider filtering by MAC or SSID in the browser
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
