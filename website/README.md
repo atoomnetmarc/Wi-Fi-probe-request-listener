@@ -60,7 +60,7 @@ PORT=8080 node server.js --demo
 - ~1 probe per second with a random SSID
 - ~4 probes per second without SSID (hidden networks)
 - The serial port is disabled
-- All probe data is random and has valid checksums
+- The MAC address, channel and RSSI are random. Every line has a valid checksum
 
 ## Usage
 
@@ -87,21 +87,16 @@ ls /dev/cu.usbserial* /dev/cu.usbmodem*
 
 ## Network access
 
-The server listens on all network interfaces (`0.0.0.0`). Other devices on your network can connect to your computer's IP address.
+The server listens on all network interfaces (`::`, IPv6 and IPv4). Other devices on your network can connect to your computer's IP address.
 
 ## Visualizations
 
 The application has these views:
 
 1. **Mood Cloud** - 3D word cloud of SSIDs
-2. **Invisible Signals** - Real-time counters
-3. **Wi-Fi Heartbeat** - Pulsation animation
-4. **Digital Echoes** - Ripple effects
-5. **Privacy Awareness** - Privacy dashboard
-6. **Digital Footprint** - Today's timeline
-7. **Signal Strength Landscape** - 3D landscape
-8. **Network Neighborhood** - Connection map
-9. **Network DNA** - Spiral visualization
+2. **Tag Cloud** - Drifting tags of SSIDs. You can drag the tags
+
+An SSID disappears from the views and the header counters 5 minutes after its last probe request. The total probe count stays.
 
 ### View Selection
 
@@ -109,7 +104,8 @@ Click the view selector in the header to switch between views. The browser remem
 
 ### Keyboard Shortcuts
 
-- **Ctrl/Cmd + 1-9**: Select a view directly (1 = Mood Cloud, 2 = Invisible Signals, etc.)
+- **Ctrl/Cmd + 1**: Select Mood Cloud
+- **Ctrl/Cmd + 2**: Select Tag Cloud
 - **Escape**: Close the view selector dropdown
 
 ## Features
@@ -121,7 +117,7 @@ Click the view selector in the header to switch between views. The browser remem
 
 ### Performance
 
-- Views update at most 30 times per second (30fps)
+- Views receive new data at most 30 times per second. Animations run at the refresh rate of the browser
 - A view updates only when it is visible
 - `destroy()` frees the memory of a view
 
@@ -129,7 +125,7 @@ Click the view selector in the header to switch between views. The browser remem
 
 - Touch-friendly view selector
 - Responsive layout for all views
-- Breakpoints: Mobile (max 600px), Tablet (601-1024px), Desktop (1024px+)
+- Breakpoints: Mobile (max 600px), Tablet (601-1024px), Desktop (1025px+)
 
 ### Accessibility
 

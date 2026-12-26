@@ -8,9 +8,8 @@ See the Wi-Fi probe requests around you in real time. ESP32-C3 firmware captures
 
 - **ESP32-C3 firmware** - Captures Wi-Fi probe requests in promiscuous mode and streams them over USB serial
 - **Real-time visualization** - Web interface with Server-Sent Events (SSE) for live updates
-- **Multiple views** - Tag cloud, mood cloud, raw data, and SSID-based visualizations
-- **Privacy & network analyzers** - Insights into devices, networks, and patterns
-- **History tracking** - View probe request history over time
+- **Multiple views** - Mood cloud and tag cloud of the requested SSIDs
+- **History tracking** - The browser stores the probe request history of the last 7 days in localStorage. No view shows this history
 - **Multi-client support** - Several browsers can connect at the same time
 
 ## Architecture
@@ -55,7 +54,7 @@ Open `http://localhost:3000` in your browser.
 │   └── src/main.cpp       # Wi-Fi sniffer and serial output
 ├── website/               # Node.js web application
 │   ├── server.js          # Express server with SSE
-│   └── src/               # Application modules (renderers, analyzers)
+│   └── src/               # Application modules (views, renderers, analyzers)
 ├── serial_protocol.md     # Serial protocol specification
 └── README.md
 ```

@@ -90,6 +90,7 @@ class App {
     // Start update loop
     this.updateInterval = setInterval(() => {
       this.deviceManager.markOld();
+      this.deviceManager.cleanup();
       this.updateStats();
     }, 1000);
 

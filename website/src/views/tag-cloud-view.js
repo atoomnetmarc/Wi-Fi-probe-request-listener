@@ -794,13 +794,13 @@ export class TagCloudView extends BaseView {
         return false;
       }
 
-      // Quick fade in (first 100ms) then fade out (remaining 400ms)
+      // Quick fade in (first 20%) then fade out (remaining 80%)
       const progress = age / ghost.lifetime;
       if (progress < 0.2) {
-        // Fade in during first 20% (100ms)
+        // Fade in (480ms of the 2400ms lifetime)
         ghost.alpha = (progress / 0.2) * ghost.targetAlpha;
       } else {
-        // Fade out during remaining 80% (400ms)
+        // Fade out (1920ms of the 2400ms lifetime)
         ghost.alpha = (1 - (progress - 0.2) / 0.8) * ghost.targetAlpha;
       }
 

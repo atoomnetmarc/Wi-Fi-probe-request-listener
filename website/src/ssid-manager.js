@@ -32,9 +32,9 @@ export class SSIDManager {
       return;
     }
 
-    // Sort by firstSeen (oldest first)
+    // Sort by lastSeen (oldest first)
     const sorted = Array.from(this.ssids.entries()).sort(
-      (a, b) => a[1].firstSeen - b[1].firstSeen,
+      (a, b) => a[1].lastSeen - b[1].lastSeen,
     );
 
     // Remove oldest SSIDs until we're at the limit

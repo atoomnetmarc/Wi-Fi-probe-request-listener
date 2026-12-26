@@ -249,7 +249,8 @@ function debugSSID(line) {
   if (parts.length < 5) return;
 
   const mac = parts[3] || "unknown";
-  const ssid = parts[4] || "";
+  // The SSID is the last field and can contain commas
+  const ssid = parts.slice(4).join(",");
 
   // Skip empty SSIDs (hidden networks)
   if (!ssid) return;
@@ -274,7 +275,18 @@ function debugSSID(line) {
   console.log(`[DEBUG] Raw: ${line}`);
 }
 
-let isReconnecting = false;
+/**
+ * Find and open the serial port. Retries every 5 seconds until a device is found.
+ */
+async function connectSerial() {
+  const portPath = SERIAL_PORT || (await autoDetectSerialPort());
+  if (portPath) {
+    openSerial(portPath, BAUD_RATE);
+  } else {
+    console.log("[Serial] No device found, retrying in 5 seconds...");
+    setTimeout(connectSerial, 5000);
+  }
+}
 
 function openSerial(portPath, baudRate) {
   console.log(`[Serial] Opening ${portPath} @ ${baudRate} baud...`);
@@ -291,7 +303,6 @@ function openSerial(portPath, baudRate) {
   serialPort.on("open", () => {
     console.log("[Serial] Port opened");
     lineBuffer = "";
-    isReconnecting = false;
     broadcast("status", { connected: true, port: portPath });
   });
 
@@ -306,25 +317,8 @@ function openSerial(portPath, baudRate) {
     broadcast("status", { connected: false });
 
     // Auto-reconnect every 5 seconds for transient USB disconnects
-    if (!isReconnecting) {
-      isReconnecting = true;
-      console.log("[Serial] Reconnecting in 5 seconds...");
-      setTimeout(async () => {
-        if (isReconnecting) {
-          // Re-detect port if no specific port was configured
-          const resolvedPath = portPath || (await autoDetectSerialPort());
-          if (resolvedPath) {
-            openSerial(resolvedPath, baudRate);
-          } else {
-            console.log("[Serial] No device found, retrying in 5 seconds...");
-            isReconnecting = false; // Reset so we can try auto-detect again
-            setTimeout(() => {
-              if (isReconnecting === false) isReconnecting = true;
-            }, 5000);
-          }
-        }
-      }, 5000);
-    }
+    console.log("[Serial] Reconnecting in 5 seconds...");
+    setTimeout(connectSerial, 5000);
   });
 
   serialPort.on("data", (chunk) => {
@@ -336,7 +330,7 @@ function openSerial(portPath, baudRate) {
     if (err) {
       console.error("[Serial] Failed to open:", err.message);
       console.log("[Serial] Retrying in 5 seconds...");
-      setTimeout(() => openSerial(portPath, baudRate), 5000);
+      setTimeout(connectSerial, 5000);
     }
   });
 }
@@ -369,23 +363,6 @@ app.listen(PORT, "::", () => {
     startDemoMode();
   } else {
     console.log(`   Serial: auto-detect @ ${BAUD_RATE} baud\n`);
-    (async () => {
-      const portPath = SERIAL_PORT || (await autoDetectSerialPort());
-      if (portPath) {
-        openSerial(portPath, BAUD_RATE);
-      } else {
-        console.log("[Serial] No device found, will retry in 5 seconds...");
-        setTimeout(() => {
-          (async () => {
-            const retryPath = await autoDetectSerialPort();
-            if (retryPath) {
-              openSerial(retryPath, BAUD_RATE);
-            } else {
-              console.log("[Serial] Still no device found, retrying...");
-            }
-          })();
-        }, 5000);
-      }
-    })();
+    connectSerial();
   }
 });

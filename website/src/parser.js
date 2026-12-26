@@ -3,6 +3,9 @@
  * Parses the serial protocol format: $PR,<timestamp>,<channel>,<rssi>,<mac>,<ssid>*<checksum>
  */
 
+// Line that the firmware sends when it starts
+const STARTUP_MESSAGE = "# WiFi Probe Request Listener Started";
+
 /**
  * Parse a single line of probe request data
  * @param {string} line - Raw serial line
@@ -60,15 +63,8 @@ export function parseProbeRequestLine(line) {
   const channel = parseInt(parts[1], 10);
   const rssi = parseInt(parts[2], 10);
   const mac = parts[3].toUpperCase();
-  const ssid = parts[4] || "";
-
-  // Check for startup message: $PR,0,0,-127,00:00:00:00:00:00,SnifferStarted*00
-  const isStartupMessage =
-    timestamp === 0 &&
-    channel === 0 &&
-    rssi === -127 &&
-    mac === "00:00:00:00:00:00" &&
-    ssid === "SnifferStarted";
+  // The SSID is the last field and can contain commas
+  const ssid = parts.slice(4).join(",");
 
   return {
     timestamp,
@@ -76,19 +72,13 @@ export function parseProbeRequestLine(line) {
     rssi,
     mac,
     ssid,
-    isStartupMessage,
   };
 }
 
 /**
  * Parse multiple lines of data
  * @param {string} data - Raw serial data
- * @returns {Array} Array of parsed probe requests
- */
-/**
- * Parse multiple lines of data
- * @param {string} data - Raw serial data
- * @returns {Object} Object with probes array and startupMessage flag
+ * @returns {Object} Object with probes array and hasStartupMessage flag
  */
 export function parseSerialData(data) {
   const probes = [];
@@ -99,13 +89,14 @@ export function parseSerialData(data) {
     const trimmed = line.trim();
     if (!trimmed) continue;
 
+    if (trimmed === STARTUP_MESSAGE) {
+      hasStartupMessage = true;
+      continue;
+    }
+
     const parsed = parseProbeRequestLine(trimmed);
     if (parsed) {
-      if (parsed.isStartupMessage) {
-        hasStartupMessage = true;
-      } else {
-        probes.push(parsed);
-      }
+      probes.push(parsed);
     }
   }
 

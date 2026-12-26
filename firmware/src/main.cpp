@@ -124,7 +124,7 @@ void setup() {
 
     // Print startup message
     Serial.println("# WiFi Probe Request Listener Started");
-    Serial.println("# Format: $PR,timestamp_ms,channel,rssi,mac,ssid,*checksum");
+    Serial.println("# Format: $PR,timestamp_ms,channel,rssi,mac,ssid*checksum");
 }
 
 void loop() {
